@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TicketGuide</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f0efe8;color:#1a1a1a;min-height:100vh}
+:root{--g:#0F6E56;--gl:#E1F5EE;--gm:#1D9E75;--border:#e0dfd8;--card:#fff;--surface:#f0efe8;--text:#1a1a1a;--muted:#6b6b68;--r:10px;--rs:6px;--danger:#dc2626;--dbg:#fef2f2;--dborder:#fca5a5}
+.main{max-width:980px;margin:0 auto;padding:2rem 1.5rem}
+.header{display:flex;align-items:center;gap:14px;margin-bottom:2rem}
+.logo{width:40px;height:40px;background:var(--g);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(15,110,86,.3)}
+.logo svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.header h1{font-size:20px;font-weight:700}
+.header p{font-size:13px;color:var(--muted);margin-top:2px}
+.header-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--rs);font-size:14px;font-family:inherit;cursor:pointer;transition:all .15s;border:1px solid transparent;font-weight:500}
+.btn-primary{background:var(--g);color:#fff}.btn-primary:hover{opacity:.85}.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{background:#fff;color:var(--muted);border-color:var(--border)}.btn-secondary:hover{border-color:#999;color:var(--text)}
+.btn-danger{background:#fff;color:var(--danger);border-color:var(--dborder);margin-right:auto}.btn-danger:hover{background:var(--dbg)}
+.btn-sm{padding:5px 11px;font-size:13px}
+.search-wrap{position:relative;margin-bottom:1rem}
+.search-wrap input{width:100%;padding:11px 16px 11px 44px;border:1px solid var(--border);border-radius:var(--r);background:#fff;font-size:15px;color:var(--text);font-family:inherit;outline:none;transition:border-color .15s}
+.search-wrap input:focus{border-color:var(--gm);box-shadow:0 0 0 3px rgba(29,158,117,.1)}
+.si{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:17px}
+.sc{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;line-height:1}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.fbtn{padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:#fff;font-size:13px;cursor:pointer;color:var(--muted);font-family:inherit;transition:all .15s}
+.fbtn:hover{border-color:var(--gm);color:var(--g)}.fbtn.active{background:var(--gl);border-color:var(--gm);color:var(--g);font-weight:600}
+.toolbar{display:flex;align-items:center;margin-bottom:1.25rem}
+.stat{font-size:13px;color:var(--muted)}.stat strong{color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem 1.25rem;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .1s}
+.card:hover{border-color:var(--gm);box-shadow:0 2px 16px rgba(15,110,86,.1);transform:translateY(-1px)}
+.badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:4px;font-weight:600;margin-bottom:8px}
+.card h3{font-size:14px;font-weight:600;line-height:1.4;margin-bottom:6px}
+.card-desc{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ptag{font-size:11px;padding:3px 8px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--muted)}
+.card-portals{display:flex;flex-wrap:wrap;gap:5px}
+.empty{grid-column:1/-1;text-align:center;padding:4rem 1rem}
+.empty-icon{font-size:48px;margin-bottom:1rem;opacity:.4}
+.empty p{font-size:15px;color:var(--text);margin-bottom:6px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+.modal{background:#fff;border-radius:var(--r);width:100%;max-width:640px;margin:auto;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.18)}
+.mhead{padding:1.25rem 1.5rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.mhead h2{font-size:17px;font-weight:600;margin-top:6px}
+.mclose{background:none;border:none;cursor:pointer;color:var(--muted);font-size:22px;line-height:1;flex-shrink:0;margin-top:2px}.mclose:hover{color:var(--text)}
+.mbody{padding:1.5rem;max-height:calc(100vh - 200px);overflow-y:auto}
+.mfoot{padding:.9rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;align-items:center;background:#fafaf8}
+.dsec{margin-bottom:1.5rem}
+.dsec h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px}
+.dtext{font-size:14px;line-height:1.7}
+.dportals{display:flex;flex-wrap:wrap;gap:8px}
+.dp{display:flex;align-items:center;gap:6px;padding:6px 14px;background:var(--gl);border-radius:var(--rs);font-size:13px;font-weight:500;color:var(--g)}
+.steps-ol{list-style:none;counter-reset:s}
+.steps-ol li{counter-increment:s;display:flex;gap:12px;margin-bottom:12px;font-size:14px;line-height:1.6}
+.steps-ol li::before{content:counter(s);min-width:24px;height:24px;border-radius:50%;background:var(--gl);color:var(--g);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.img-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.ithumb{aspect-ratio:4/3;border-radius:var(--rs);overflow:hidden;border:1px solid var(--border);cursor:pointer;background:#f0f0f0}
+.ithumb img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .15s}
+.ithumb:hover img{opacity:.8}
+.fg{margin-bottom:1.1rem}
+.fg label{display:block;font-size:13px;font-weight:500;margin-bottom:5px;color:var(--muted)}
+.fg input,.fg textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--rs);background:#fff;font-size:14px;color:var(--text);font-family:inherit;outline:none;transition:border-color .15s}
+.fg input:focus,.fg textarea:focus{border-color:var(--gm);box-shadow:0 0 0 3px rgba(29,158,117,.08)}
+.fg textarea{resize:vertical;min-height:80px;line-height:1.6}
+.fg .mono{font-family:ui-monospace,monospace;font-size:13px;min-height:130px}
+.catgrid{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.catopt{padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:#fff;font-size:13px;cursor:pointer;font-family:inherit;transition:all .15s}
+.prow{display:flex;gap:8px}.prow input{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:var(--gl);border-radius:4px;font-size:12px;color:var(--g);font-weight:500}
+.chip button{background:none;border:none;cursor:pointer;color:var(--g);font-size:13px;line-height:1;padding:0;opacity:.7}
+.upload-zone{border:2px dashed var(--border);border-radius:var(--r);padding:1.25rem;text-align:center;cursor:pointer;transition:all .15s;background:#fafaf8}
+.upload-zone:hover{border-color:var(--gm);background:var(--gl)}
+.upload-zone p{font-size:13px;color:var(--muted);margin-top:6px}
+.prev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px}
+.prev-item{position:relative;aspect-ratio:4/3;border-radius:var(--rs);overflow:hidden;border:1px solid var(--border);background:#f0f0f0}
+.prev-item img{width:100%;height:100%;object-fit:cover;display:block}
+.prev-del{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.65);border:none;color:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.chat-fab{position:fixed;bottom:1.5rem;right:1.5rem;width:56px;height:56px;border-radius:50%;background:var(--g);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(15,110,86,.4);z-index:300;transition:transform .2s}
+.chat-fab:hover{transform:scale(1.08)}
+.chat-fab svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chat-panel{position:fixed;bottom:5rem;right:1.5rem;width:380px;max-width:calc(100vw - 2rem);background:#fff;border-radius:16px;border:1px solid var(--border);box-shadow:0 12px 48px rgba(0,0,0,.18);z-index:300;display:flex;flex-direction:column;overflow:hidden;transform:scale(.95) translateY(20px);opacity:0;transition:transform .2s ease,opacity .2s ease;pointer-events:none;max-height:520px}
+.chat-panel.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all}
+.cp-head{padding:14px 16px;background:var(--g);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.cp-head .dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px rgba(74,222,128,.8)}
+.cp-head h3{color:#fff;font-size:15px;font-weight:600;flex:1}
+.cp-head p{color:rgba(255,255,255,.7);font-size:11px}
+.cp-close{background:none;border:none;cursor:pointer;color:rgba(255,255,255,.8);font-size:20px;line-height:1}
+.cp-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.msg{max-width:88%;font-size:13.5px;line-height:1.55;padding:10px 13px;border-radius:12px;word-break:break-word}
+.msg-user{background:var(--g);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.msg-ai{background:#f4f3ec;color:var(--text);align-self:flex-start;border-bottom-left-radius:3px}
+.msg-typing{align-self:flex-start;background:#f4f3ec;padding:10px 14px;border-radius:12px;border-bottom-left-radius:3px}
+.dots{display:flex;gap:4px}
+.dots span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bounce .9s ease infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.cp-hints{padding:0 14px 10px;display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+.hchip{padding:4px 10px;border-radius:20px;background:var(--gl);color:var(--g);font-size:11px;border:none;cursor:pointer;font-family:inherit}
+.hchip:hover{opacity:.8}
+.cp-row{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);background:#fafaf8;flex-shrink:0}
+.cp-row input{flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:var(--rs);font-size:14px;font-family:inherit;outline:none;background:#fff;color:var(--text)}
+.cp-row input:focus{border-color:var(--gm)}
+.cp-send{background:var(--g);border:none;color:#fff;width:36px;height:36px;border-radius:var(--rs);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cp-send:hover{opacity:.85}.cp-send:disabled{opacity:.4;cursor:not-allowed}
+.cp-send svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.api-banner{background:#fffbeb;border:1px solid #fcd34d;border-radius:var(--rs);padding:10px 14px;font-size:13px;color:#92400e;margin-bottom:1rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.api-banner span{flex-shrink:0;font-weight:500}
+.api-banner input{flex:1;min-width:200px;padding:6px 10px;border:1px solid #fcd34d;border-radius:4px;font-size:13px;font-family:inherit;outline:none;background:#fff}
+.toast{position:fixed;bottom:5rem;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:var(--r);font-size:14px;z-index:999;animation:fadein .2s}
+@keyframes fadein{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:500;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lightbox img{max-width:90vw;max-height:90vh;object-fit:contain;border-radius:var(--rs)}
+</style>
+</head>
+<body>
+<div class="main" id="main"></div>
+<button class="chat-fab" id="chat-fab" onclick="toggleChat()">
+  <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+</button>
+<div class="chat-panel" id="chat-panel">
+  <div class="cp-head">
+    <div class="dot"></div>
+    <div style="flex:1"><h3>TicketGuide KI</h3><p>Frag mich nach einem Ticket</p></div>
+    <button class="cp-close" onclick="toggleChat()">&#x2715;</button>
+  </div>
+  <div class="cp-msgs" id="cp-msgs"></div>
+  <div class="cp-hints" id="cp-hints">
+    <button class="hchip" onclick="sendHint(this)">Passwort zurücksetzen</button>
+    <button class="hchip" onclick="sendHint(this)">Mitarbeiter entlassen</button>
+    <button class="hchip" onclick="sendHint(this)">VMware App Volume</button>
+    <button class="hchip" onclick="sendHint(this)">Multipass einrichten</button>
+  </div>
+  <div class="cp-row">
+    <input type="text" id="chat-input" placeholder="Frage stellen..." onkeydown="if(event.key==='Enter')sendChat()" />
+    <button class="cp-send" id="cp-send" onclick="sendChat()">
+      <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+<script>
+const SK='ticketguide_v3',AK='tg_ak';
+const CATS=[{id:'all',label:'Alle'},{id:'access',label:'Zugang & Passwörter',color:'#185FA5',bg:'#E6F1FB'},{id:'user',label:'Benutzerverwaltung',color:'#0F6E56',bg:'#E1F5EE'},{id:'software',label:'Software & Apps',color:'#854F0B',bg:'#FAEEDA'},{id:'hardware',label:'Hardware',color:'#993C1D',bg:'#FAECE7'},{id:'network',label:'Netzwerk',color:'#533AB7',bg:'#EEEDFE'},{id:'other',label:'Sonstiges',color:'#5F5E5A',bg:'#F1EFE8'}];
+const SAMPLES=[{id:'t1',title:'Passwort vergessen / zurücksetzen',category:'access',description:'Benutzer kann sich nicht einloggen und benötigt ein neues Passwort.',portals:['Active Directory','OBOTO Portal'],steps:['Benutzeridentität im OBOTO-Ticket verifizieren (Name + Mitarbeiternummer)','Active Directory öffnen → Benutzer suchen','Rechtsklick → Passwort zurücksetzen','Temporäres Passwort + Muss bei nächster Anmeldung ändern aktivieren','Neues Passwort per OBOTO-Ticket senden','Ticket als Gelöst schließen'],images:[]},{id:'t2',title:'VMware App Volume Attach / Detach',category:'software',description:'App Volume zuweisen (Attach) oder entfernen (Detach). Attach = aktivieren. Detach = trennen z.B. bei Austritt.',portals:['VMware Horizon Admin','App Volume Manager'],steps:['Im App Volume Manager anmelden','Benutzer suchen → Volume-Stand prüfen','ATTACH: Assign → Volume auswählen → Bestätigen → Benutzer neu anmelden lassen','DETACH: Volume auswählen → Remove / Detach → Bestätigen','In OBOTO Ticket dokumentieren und schließen'],images:[]},{id:'t3',title:'Mitarbeiter Austritt — Offboarding',category:'user',description:'Ausgeschiedener Mitarbeiter aus allen Systemen entfernen. HR-Freigabe abwarten!',portals:['Exchange-Server EX-001','Active Directory (DC003/DC004)','VMware Horizon','HR-Portal'],steps:['HR-Freigabe im OBOTO-Ticket bestätigen','Exchange EX-001: Benutzer suchen → Aus Adressbuch ausblenden → Anzeigename auf Z-INAKTIV [Name] → Aus allen Gruppen entfernen','Active Directory: Account deaktivieren (NICHT löschen!) → Alle Rollen entfernen','VMware Horizon: Session beenden → Profil deaktivieren','HR-Portal: Austrittsdatum eintragen','Nach 90 Tagen: Account löschen (Rückfrage HR nötig)','Alle Schritte im OBOTO-Ticket dokumentieren'],images:[]},{id:'t4',title:'SafeNet MobilePass (Multipass) einrichten',category:'access',description:'2-Faktor-Token auf Handy einrichten. Ersetzt physischen Token.',portals:['Safenetid.com','OBOTO Portal'],steps:['Auf safenetid.com anmelden','Benutzer suchen → User ID anklicken → Haken setzen','Provision Mobile Pass → Provision klicken → Email geht raus','Benutzer klickt Link → Gerät wählen (iOS/Android) → QR-Code scannen','Code auf Handy erscheint → Benutzer bestätigt','VMware Horizon Login: Benutzername + Passwort + MobilePass-Code','Ticket schließen'],images:[]},{id:'t5',title:'Personio — Funktioniert nicht',category:'other',description:'Personio ist Cloud — kein Einfluss unsererseits. Zuständig: Personalabteilung.',portals:['OBOTO Portal'],steps:['Lisa anrufen → bestätigen dass sie informiert ist','Ticket abschließen — wir sind nicht zuständig'],images:[]},{id:'t6',title:'PRTG SSL-Zertifikat — Ablauf',category:'other',description:'SSL-Zertifikat abgelaufen. Nicht unsere Zuständigkeit.',portals:['OBOTO Portal'],steps:['Ticket öffnen','Kommunikation → Notiz: "Info: Ablauf SSL-Zertifikat — wird von zuständiger Stelle bearbeitet"','Notiz übermitteln → Ticket abschließen'],images:[]}];
+let S={tickets:[],search:'',cat:'all',view:'list',selected:null,editing:null,form:null,portalInput:'',pendingImages:[],chatOpen:false,chatMsgs:[],chatLoading:false,apiKey:localStorage.getItem(AK)||''};
+function loadTickets(){try{const r=localStorage.getItem(SK);if(r){const d=JSON.parse(r);if(d?.length>0){S.tickets=d;return;}}}catch(e){}S.tickets=JSON.parse(JSON.stringify(SAMPLES));save();}
+function save(){try{localStorage.setItem(SK,JSON.stringify(S.tickets));}catch(e){toast('Speicher voll! Bilder verkleinern.');}}
+function saveAK(k){S.apiKey=k;localStorage.setItem(AK,k);}
+function cat(id){return CATS.find(c=>c.id===id)||CATS[6];}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function toast(msg,dur=2800){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),dur);}
+async function compress(file){return new Promise(res=>{const r=new FileReader();r.onload=e=>{const img=new Image();img.onload=()=>{const mw=900;let w=img.width,h=img.height;if(w>mw){h=Math.round(h*mw/w);w=mw;}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',.72));};img.src=e.target.result;};r.readAsDataURL(file);});}
+function render(){document.getElementById('main').innerHTML=buildMain();}
+function getFiltered(){return S.tickets.filter(t=>{const mc=S.cat==='all'||t.category===S.cat;const q=S.search.toLowerCase();const mq=!q||t.title.toLowerCase().includes(q)||(t.description||'').toLowerCase().includes(q)||(t.portals||[]).some(p=>p.toLowerCase().includes(q))||(t.steps||[]).some(s=>s.toLowerCase().includes(q));return mc&&mq;});}
+function buildMain(){
+const f=getFiltered();
+return `${!S.apiKey?`<div class="api-banner"><span>🤖 API Key für KI-Chat:</span><input type="password" placeholder="sk-ant-api..." oninput="saveAK(this.value)" /></div>`:''}
+<div class="header"><div class="logo"><svg viewBox="0 0 24 24"><path d="M9 12h6M9 16h4M4 6h16v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></div><div><h1>TicketGuide</h1><p>Persönliches IT-Handbuch · ${S.tickets.length} Tickets</p></div><div class="header-right"><button class="btn btn-primary" onclick="openForm()">+ Ticket hinzufügen</button></div></div>
+<div class="search-wrap"><span class="si">🔍</span><input type="text" value="${esc(S.search)}" placeholder="Suchen: Passwort, VMware, Portal..." oninput="setSearch(this.value)" />${S.search?`<button class="sc" onclick="setSearch('')">✕</button>`:''}</div>
+<div class="filters">${CATS.map(c=>`<button class="fbtn ${S.cat===c.id?'active':''}" onclick="setCat('${c.id}')">${c.label}</button>`).join('')}</div>
+<div class="toolbar"><span class="stat"><strong>${f.length}</strong> ${S.search||S.cat!=='all'?'Ergebnisse':'Tickets'}</span></div>
+<div class="grid">${f.length===0?`<div class="empty"><div class="empty-icon">📋</div><p>${S.search?`Kein Ticket für "${esc(S.search)}"` : 'Noch keine Tickets'}</p><small style="font-size:13px;color:var(--muted)">${S.search?'Anderen Begriff versuchen':'Klick auf + Ticket hinzufügen'}</small></div>`:f.map(buildCard).join('')}</div>
+${S.view==='detail'&&S.selected?buildDetail():''}${S.view==='form'?buildForm():''}`;
+}
+function buildCard(t){const c=cat(t.category);const imgs=t.images||[];return `<div class="card" onclick="openDetail('${t.id}')"><span class="badge" style="background:${c.bg};color:${c.color}">${c.label}</span><h3>${esc(t.title)}</h3><p class="card-desc">${esc(t.description)}</p><div class="card-foot"><div class="card-portals">${(t.portals||[]).slice(0,2).map(p=>`<span class="ptag">${esc(p)}</span>`).join('')}${(t.portals||[]).length>2?`<span class="ptag">+${(t.portals||[]).length-2}</span>`:''}</div>${imgs.length>0?`<span style="font-size:11px;color:var(--muted)">🖼 ${imgs.length}</span>`:''}</div></div>`;}
+function buildDetail(){const t=S.tickets.find(x=>x.id===S.selected);if(!t)return '';const c=cat(t.category);const steps=Array.isArray(t.steps)?t.steps:String(t.steps||'').split('\n').filter(s=>s.trim());const imgs=t.images||[];return `<div class="overlay" id="ov-d" onclick="ovClick(event,'ov-d','closeDetail')"><div class="modal"><div class="mhead"><div style="flex:1"><span class="badge" style="background:${c.bg};color:${c.color}">${c.label}</span><h2>${esc(t.title)}</h2></div><button class="mclose" onclick="closeDetail()">&#x2715;</button></div><div class="mbody"><div class="dsec"><h4>Beschreibung</h4><p class="dtext">${esc(t.description)}</p></div><div class="dsec"><h4>Portale / Systeme</h4><div class="dportals">${(t.portals||[]).map(p=>`<span class="dp">🔗 ${esc(p)}</span>`).join('')}</div></div><div class="dsec"><h4>Schritte zur Bearbeitung</h4><ol class="steps-ol">${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>${imgs.length>0?`<div class="dsec"><h4>Bilder / Screenshots (${imgs.length})</h4><div class="img-gallery">${imgs.map((src,i)=>`<div class="ithumb" onclick="openLB(${i},'${t.id}')"><img src="${src}" loading="lazy"/></div>`).join('')}</div></div>`:''}</div><div class="mfoot"><button class="btn btn-danger" onclick="delTicket('${t.id}')">🗑 Löschen</button><button class="btn btn-secondary" onclick="closeDetail()">Schließen</button><button class="btn btn-primary" onclick="openEdit('${t.id}')">✏ Bearbeiten</button></div></div></div>`;}
+function buildForm(){const f=S.form||{};const isEdit=!!S.editing;const sr=f.stepsRaw!==undefined?f.stepsRaw:(Array.isArray(f.steps)?f.steps.join('\n'):(f.steps||''));const ei=f.images||[];return `<div class="overlay" id="ov-f" onclick="ovClick(event,'ov-f','closeForm')"><div class="modal"><div class="mhead"><h2 style="margin-top:0">${isEdit?'Ticket bearbeiten':'Neues Ticket'}</h2><button class="mclose" onclick="closeForm()">&#x2715;</button></div><div class="mbody"><div class="fg"><label>Titel *</label><input type="text" id="f-title" value="${esc(f.title||'')}" placeholder="z.B. Passwort zurücksetzen"/></div><div class="fg"><label>Kategorie</label><div class="catgrid">${CATS.filter(c=>c.id!=='all').map(c=>`<button type="button" class="catopt" id="cat-${c.id}" style="${f.category===c.id?`background:${c.bg};color:${c.color};border-color:${c.color};font-weight:600`:''}" onclick="selCat('${c.id}')">${c.label}</button>`).join('')}</div><input type="hidden" id="f-cat" value="${esc(f.category||'other')}"/></div><div class="fg"><label>Beschreibung</label><textarea id="f-desc" placeholder="Wann tritt dieses Ticket auf?">${esc(f.description||'')}</textarea></div><div class="fg"><label>Portale / Systeme</label><div class="prow"><input type="text" id="f-portal" placeholder="Portal eingeben, Enter..." onkeydown="if(event.key==='Enter'){event.preventDefault();addPortal()}"/><button type="button" class="btn btn-secondary btn-sm" onclick="addPortal()">+ Add</button></div><div class="chips" id="pchips">${(f.portals||[]).map((p,i)=>`<span class="chip">${esc(p)}<button type="button" onclick="removePortal(${i})">&#x2715;</button></span>`).join('')}</div></div><div class="fg"><label>Schritte (eine Zeile = ein Schritt)</label><textarea class="mono" id="f-steps" placeholder="Benutzer verifizieren&#10;AD öffnen&#10;...">${esc(sr)}</textarea></div><div class="fg"><label>Bilder / Screenshots</label>${ei.length>0?`<div style="margin-bottom:10px"><p style="font-size:12px;color:var(--muted);margin-bottom:7px">Gespeicherte Bilder:</p><div class="prev-grid">${ei.map((src,i)=>`<div class="prev-item"><img src="${src}"/><button class="prev-del" onclick="removeExImg(${i})">&#x2715;</button></div>`).join('')}</div></div>`:''}<div class="upload-zone" onclick="document.getElementById('img-input').click()"><div style="font-size:30px">📎</div><p>Klicken um Bilder hinzuzufügen</p><p style="font-size:11px;margin-top:2px">Werden automatisch komprimiert • PNG, JPG, WEBP</p><input type="file" id="img-input" accept="image/*" multiple onchange="handlePick(event)" style="display:none"/></div>${S.pendingImages.length>0?`<div class="prev-grid" style="margin-top:10px">${S.pendingImages.map((src,i)=>`<div class="prev-item"><img src="${src}"/><button class="prev-del" onclick="removePending(${i})">&#x2715;</button></div>`).join('')}</div>`:''}</div></div><div class="mfoot">${isEdit?`<button class="btn btn-danger" onclick="delTicket('${S.editing}')">🗑 Löschen</button>`:''}<button class="btn btn-secondary" onclick="closeForm()">Abbrechen</button><button class="btn btn-primary" id="save-btn" onclick="saveForm()">💾 Speichern</button></div></div></div>`;}
+function setSearch(v){S.search=v;render();}
+function setCat(v){S.cat=v;render();}
+function openDetail(id){S.view='detail';S.selected=id;render();}
+function closeDetail(){S.view='list';S.selected=null;render();}
+function openForm(){S.view='form';S.editing=null;S.form={title:'',category:'other',description:'',portals:[],steps:[],images:[],stepsRaw:''};S.portalInput='';S.pendingImages=[];render();}
+function openEdit(id){const t=S.tickets.find(x=>x.id===id);if(!t)return;S.view='form';S.editing=id;S.form={...t,portals:[...(t.portals||[])],images:[...(t.images||[])],stepsRaw:Array.isArray(t.steps)?t.steps.join('\n'):(t.steps||'')};S.portalInput='';S.pendingImages=[];render();}
+function closeForm(){S.pendingImages=[];S.view=S.selected?'detail':'list';S.form=null;S.editing=null;S.portalInput='';render();}
+function ovClick(e,id,fn){if(e.target.id===id)window[fn]();}
+function openLB(idx,tid){const t=S.tickets.find(x=>x.id===tid);if(!t)return;const el=document.createElement('div');el.className='lightbox';el.onclick=()=>el.remove();el.innerHTML=`<img src="${t.images[idx]}"/>`;document.body.appendChild(el);}
+function selCat(id){if(!S.form)return;S.form.category=id;document.querySelectorAll('.catopt').forEach(b=>{const cid=b.id.replace('cat-','');const c=cat(cid);b.style.cssText=cid===id?`background:${c.bg};color:${c.color};border-color:${c.color};font-weight:600`:''});document.getElementById('f-cat').value=id;}
+function addPortal(){const inp=document.getElementById('f-portal');const v=inp?.value.trim()||'';if(!v||!S.form)return;S.form.portals=[...(S.form.portals||[]),v];if(inp)inp.value='';const ch=document.getElementById('pchips');if(ch)ch.innerHTML=S.form.portals.map((p,i)=>`<span class="chip">${esc(p)}<button type="button" onclick="removePortal(${i})">&#x2715;</button></span>`).join('');}
+function removePortal(i){if(!S.form)return;S.form.portals.splice(i,1);const ch=document.getElementById('pchips');if(ch)ch.innerHTML=S.form.portals.map((p,idx)=>`<span class="chip">${esc(p)}<button type="button" onclick="removePortal(${idx})">&#x2715;</button></span>`).join('');}
+function removeExImg(i){if(!S.form)return;S.form.images.splice(i,1);render();}
+function removePending(i){S.pendingImages.splice(i,1);render();}
+async function handlePick(e){const files=Array.from(e.target.files);const btn=document.getElementById('save-btn');if(btn){btn.disabled=true;btn.textContent='Bilder laden...';}for(const f of files){const b=await compress(f);S.pendingImages.push(b);}e.target.value='';if(btn){btn.disabled=false;btn.innerHTML='💾 Speichern';}render();}
+function saveForm(){const title=document.getElementById('f-title')?.value.trim()||'';if(!title){toast('Bitte Titel eingeben');return;}const description=document.getElementById('f-desc')?.value.trim()||'';const sr=document.getElementById('f-steps')?.value||'';const category=document.getElementById('f-cat')?.value||'other';const portals=S.form?.portals||[];const steps=sr.split('\n').map(s=>s.trim()).filter(s=>s);const images=[...(S.form?.images||[]),...S.pendingImages];if(S.editing){S.tickets=S.tickets.map(t=>t.id===S.editing?{...t,title,description,category,portals,steps,images}:t);S.selected=S.editing;toast('✅ Gespeichert');}else{const id='t'+Date.now();S.tickets=[{id,title,description,category,portals,steps,images},...S.tickets];S.selected=id;toast('✅ Ticket erstellt');}save();S.pendingImages=[];S.view='detail';S.form=null;S.editing=null;S.portalInput='';render();}
+function delTicket(id){if(!confirm('Ticket wirklich löschen?'))return;S.tickets=S.tickets.filter(t=>t.id!==id);S.selected=null;S.view='list';S.form=null;S.editing=null;save();toast('🗑 Gelöscht');render();}
+function toggleChat(){S.chatOpen=!S.chatOpen;const p=document.getElementById('chat-panel');if(S.chatOpen){p.classList.add('open');renderChat();setTimeout(()=>document.getElementById('chat-input')?.focus(),100);}else p.classList.remove('open');}
+function sendHint(btn){const txt=btn.textContent;document.getElementById('cp-hints').style.display='none';const inp=document.getElementById('chat-input');if(inp)inp.value=txt;sendChat();}
+function buildSys(){const docs=S.tickets.map(t=>{const steps=Array.isArray(t.steps)?t.steps:String(t.steps||'').split('\n').filter(s=>s.trim());return `## ${t.title}\nKategorie: ${cat(t.category).label}\nBeschreibung: ${t.description}\nPortale: ${(t.portals||[]).join(', ')||'–'}\nSchritte:\n${steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}`;}).join('\n\n---\n\n');return `Du bist ein IT-Support Assistent. Du kennst alle Ticket-Anleitungen dieses Teams.\nBei Fragen zu Tickets gibst du die genauen Schritte zurück.\nAntworte immer auf Deutsch. Sei präzise und kurz. Liste Schritte nummeriert auf.\nWenn keine passende Anleitung vorhanden ist, sag das.\n\nTICKET-ANLEITUNGEN:\n\n${docs}`;}
+async function sendChat(){const inp=document.getElementById('chat-input');const text=inp?.value.trim()||'';if(!text||S.chatLoading)return;if(!S.apiKey){toast('Bitte zuerst den Anthropic API Key oben eingeben');return;}if(inp)inp.value='';S.chatMsgs.push({role:'user',content:text});S.chatLoading=true;renderChat();try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':S.apiKey,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:buildSys(),messages:S.chatMsgs.map(m=>({role:m.role,content:m.content}))})});const data=await res.json();if(data.error)throw new Error(data.error.message);const reply=data.content?.[0]?.text||'Keine Antwort.';S.chatMsgs.push({role:'assistant',content:reply});}catch(err){S.chatMsgs.push({role:'assistant',content:'Fehler: '+err.message});}S.chatLoading=false;renderChat();setTimeout(()=>{const m=document.getElementById('cp-msgs');if(m)m.scrollTop=m.scrollHeight;},50);}
+function fmtAI(text){return esc(text).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');}
+function renderChat(){const msgs=document.getElementById('cp-msgs');if(!msgs)return;const send=document.getElementById('cp-send');if(send)send.disabled=S.chatLoading;const welcome='<div class="msg msg-ai">Hallo! 👋 Ich kenne alle deine Anleitungen. Was kann ich dir zeigen?</div>';const history=S.chatMsgs.map(m=>m.role==='user'?`<div class="msg msg-user">${esc(m.content)}</div>`:`<div class="msg msg-ai">${fmtAI(m.content)}</div>`).join('');const typing=S.chatLoading?'<div class="msg-typing"><div class="dots"><span></span><span></span><span></span></div></div>':'';msgs.innerHTML=welcome+history+typing;msgs.scrollTop=msgs.scrollHeight;}
+loadTickets();render();renderChat();
+</script>
+</body>
+</html>
